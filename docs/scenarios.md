@@ -1,6 +1,7 @@
 # Différents scénarios d'installation
 
-Il est possible de déployer la stack GeoNature de plusieurs manières différentes. La configuration par défaut est pensée pour
+Il est possible de déployer la stack GeoNature de plusieurs manières différentes. La configuration par défaut est pensée
+pour
 être autosuffisante, toutefois, dans le cas où vous voulez connecter cette stack à des outils déjà existant dans votre
 SI, plusieurs scénarios sont possibles.
 
@@ -18,18 +19,30 @@ Si vous voulez utiliser votre propre Reverse Proxy (Apache, Nginx, ...), vous po
 
 ### Base de données déportée
 
-Si vous préférez stocker les données dans un SGBD externe, vous devez enlevez `docker-compose.postgres.yml` de la variable `COMPOSE_FILE`.
-Il faudra ensuite renseigner les informations de connexion à votre base de données à travers les variables suivantes : `POSTGRES_HOST`, `POSTGRES_PORT` (si différent de 5432), `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`.
+Si vous préférez stocker les données dans un SGBD externe, vous devez enlevez `docker-compose.postgres.yml` de la
+variable `COMPOSE_FILE`.
+Il faudra ensuite renseigner les informations de connexion à votre base de données à travers les variables suivantes :
+`POSTGRES_HOST`, `POSTGRES_PORT` (si différent de 5432), `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`.
 
 ### Service UsersHub déjà existant
 
-Si pour d'autres besoins, vous disposez déjà d'un service UsersHub, vous devrez enlever le profil `usershub` de la variable `COMPOSE_PROFILES`.
+Si pour d'autres besoins, vous disposez déjà d'un service UsersHub, vous devrez enlever le profil `usershub` de la
+variable `COMPOSE_PROFILES`.
 
 ## Plusieurs instances de GDS sur le même serveur
 
-Il existe de multiples façons de lancer plusieurs instances (stack) de GDS sur le même serveur. Dans tous les cas, assurez-vous de définir dans votre `.env` la variable `COMPOSE_PROJECT_NAME` à des valeurs distincts pour chaque instance.
+Il existe de multiples façons de lancer plusieurs instances (stack) de GDS sur le même serveur. Dans tous les cas,
+assurez-vous de définir dans votre `.env` la variable `COMPOSE_PROJECT_NAME` à des valeurs distincts pour chaque
+instance.
 
-- Pour des instances de développement, vous pouvez lancer Traefik sur des ports distincts en utilisant différentes valeurs pour la variable `TRAEFIK_HTTP_PORT`.
-- Pour la production, vous ne pouvez nécessairement avoir qu’un seul serveur web en écoute sur les ports 80 et 443. Dans ce cas, vous pouvez :
-  - Utilisez un Reverse Proxy externe. Lancer vos deux stacks avec Traefik en HTTP sur deux ports distincts, et utilisez votre Reverse Proxy pour rediriger le trafic sur l’une ou l’autre stack.
-  - Activer Traefik uniquement sur votre première stack. Pour l’ensemble des stacks, utilisez le fichier `override_gallery/docker-compose.additional_stack.yml`. Celui permet d’éviter les conflits de label entre les différentes stacks. Par ailleur, pour la première stack qui fait tourner Traefik, celui-ci supprime le filtre le limitant à sa propre stack afin qu’il serve également les services des autres stacks. Attention, ce scénario est peu testé et requière une compréhension avancée de Docker et Traefik.
+- Pour des instances de développement, vous pouvez lancer Traefik sur des ports distincts en utilisant différentes
+  valeurs pour la variable `TRAEFIK_HTTP_PORT`.
+- Pour la production, vous ne pouvez nécessairement avoir qu’un seul serveur web en écoute sur les ports 80 et 443. Dans
+  ce cas, vous pouvez :
+    - Utilisez un Reverse Proxy externe. Lancer vos deux stacks avec Traefik en HTTP sur deux ports distincts, et
+      utilisez votre Reverse Proxy pour rediriger le trafic sur l’une ou l’autre stack.
+    - Activer Traefik uniquement sur votre première stack. Pour l’ensemble des stacks, utilisez le fichier
+      `override_gallery/docker-compose.additional_stack.yml`. Celui permet d’éviter les conflits de label entre les
+      différentes stacks. Par ailleur, pour la première stack qui fait tourner Traefik, celui-ci supprime le filtre le
+      limitant à sa propre stack afin qu’il serve également les services des autres stacks. Attention, ce scénario est
+      peu testé et requière une compréhension avancée de Docker et Traefik.
