@@ -10,10 +10,11 @@ on:
 jobs:
   test-docker-compose:
     runs-on: ubuntu-latest
-    name: "geonature=${{ matrix.version }}"
+    name: "geonature=${{ matrix.version }} usershub=${{ matrix.usershub }}"
     strategy:
       matrix:
         version: ["2.17.5", "develop"]
+        usershub: [false, true]
         include: # /!\ image_owner must be lowercase
           - version: "2.17.5"
             image_owner: bouttier
@@ -21,6 +22,11 @@ jobs:
           - version: "develop"
             image_owner: "pnx-si"
             image_tag: "develop"
+          - usershub: false
+            expected_services: "geonature-backend geonature-frontend postgres redis geonature-worker traefik"
+          - usershub: true
+            expected_services: "geonature-backend geonature-frontend postgres redis usershub geonature-worker traefik"
+
 
     steps:
       - name: Checkout repository
@@ -50,6 +56,12 @@ jobs:
             echo "GEONATURE_BACKEND_DEV_IMAGE=\"${GEONATURE_BACKEND_IMAGE}\""
             echo "GEONATURE_FRONTEND_DEV_IMAGE=\"${GEONATURE_FRONTEND_IMAGE}\""
           } >> .env
+          
+          if [ "${{ matrix.usershub }}" = "false" ]; then
+            echo "Removing usershub profiles..."
+            sed -i 's/^COMPOSE_PROFILES=\(.*\)usershub\(.*\)$/COMPOSE_PROFILES=\1\2/' .env
+          fi
+          
           echo "----- .env -----"
           cat .env
           echo "----- docker compose config -----"
@@ -62,7 +74,7 @@ jobs:
 
       - name: Wait for services to be running
         env:
-          EXPECTED_SERVICES: "geonature-backend geonature-frontend postgres redis usershub geonature-worker traefik"
+          EXPECTED_SERVICES: ${{ matrix.expected_services }}
           MAX_RETRIES: 5
           RETRY_INTERVAL: 10
         run: |
@@ -209,7 +221,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: compose-logs-${{ matrix.version }}
+          name: compose-logs-${{ matrix.version }}-usershub=${{ matrix.usershub }}
           path: logs/
           retention-days: 7
           if-no-files-found: warn
