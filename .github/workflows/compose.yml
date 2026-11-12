@@ -10,11 +10,18 @@ on:
 jobs:
   test-docker-compose:
     runs-on: ubuntu-latest
-    name: "geonature=${{ matrix.version }} usershub=${{ matrix.usershub }}"
+    name: "geonature=${{ matrix.version }} usershub=${{ matrix.usershub }} https=${{ matrix.https }}"
     strategy:
       matrix:
         version: ["2.17.5", "develop"]
         usershub: [false, true]
+        https: [false, true]
+        # We do only basic test (http with uh) for this version
+        exclude:
+          - version: "2.17.5"
+            usershub: false
+          - version: "2.17.5"
+            https: false
         include: # /!\ image_owner must be lowercase
           - version: "2.17.5"
             image_owner: bouttier
@@ -61,7 +68,11 @@ jobs:
             echo "Removing usershub profiles..."
             sed -i 's/^COMPOSE_PROFILES=\(.*\)usershub\(.*\)$/COMPOSE_PROFILES=\1\2/' .env
           fi
-          
+          if [ "${{ matrix.https }}" = "true" ]; then
+            echo "Enabling Traefik HTTPS..."
+            sed -i 's|^#.*COMPOSE_FILE=\(.*:docker-compose\.traefik-https\.yml\)|COMPOSE_FILE=\1|' .env
+            sed -i 's/.*\(TRAEFIK_HTTPS_PORT=.*\)/TRAEFIK_HTTPS_PORT=8443/' .env
+          fi
           echo "----- .env -----"
           cat .env
           echo "----- docker compose config -----"
@@ -126,27 +137,32 @@ jobs:
       - name: Run integration tests
         env:
           CHECK_CURL: /usr/lib/nagios/plugins/check_curl --onredirect=curl
-          BACKEND_PORT: 8080
           BACKEND_URI: /geonature/api/healthz
-          FRONTEND_PORT: 8080
           FRONTEND_URI: /geonature
           MAX_ATTEMPTS: 5
           SLEEP_TIME: 10
         run: |
+          if [ "${{ matrix.https }}" = "true" ]; then
+            TRAEFIK_PORT=8443
+            CHECK_CURL="$CHECK_CURL --ssl"
+          else
+            TRAEFIK_PORT=8080
+          fi
+          
           check_backend() {
-            echo "--- backend check (localhost:${BACKEND_PORT}${BACKEND_URI}, expect 'OK') ---"
+            echo "--- backend check (localhost:${TRAEFIK_PORT}${BACKEND_URI}, expect 'OK') ---"
              $CHECK_CURL \
               --hostname localhost \
-              --port "$BACKEND_PORT" \
+              --port "$TRAEFIK_PORT" \
               --url "$BACKEND_URI" \
               --string OK
           }
 
           check_frontend() {
-            echo "--- frontend check (localhost:${FRONTEND_PORT}${FRONTEND_URI}, expect 'GeoNature') ---"
+            echo "--- frontend check (localhost:${TRAEFIK_PORT}${FRONTEND_URI}, expect 'GeoNature') ---"
             $CHECK_CURL \
               --hostname localhost \
-              --port "$FRONTEND_PORT" \
+              --port "$TRAEFIK_PORT" \
               --url "$FRONTEND_URI" \
               --string GeoNature
           }
@@ -221,7 +237,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: compose-logs-${{ matrix.version }}-usershub=${{ matrix.usershub }}
+          name: compose-logs-${{ matrix.version }}-usershub=${{ matrix.usershub }}-https=${{ matrix.https }}
           path: logs/
           retention-days: 7
           if-no-files-found: warn
