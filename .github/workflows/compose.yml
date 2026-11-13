@@ -22,6 +22,12 @@ jobs:
             usershub: false
           - version: "2.17.5"
             https: false
+          - version: "develop"
+            usershub: false
+            https: true
+          - version: "develop"
+            usershub: true
+            https: false
         include: # /!\ image_owner must be lowercase
           - version: "2.17.5"
             image_owner: bouttier
