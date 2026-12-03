@@ -36,11 +36,12 @@ Le projet ne doit pas inclure de fonctionnalités trop spécifiques à un contex
 7. **Changement des variables de configurations obligatoires dans le fichier `.env`**. Les variables obligatoires sont les suivantes :
    - `GEONATURE_DB_LOCAL_SRID` : Code des projections des géométries stockées dans GeoNature (par défaut 2154)
    - `POSTGRES_PASSWORD` : Mot de passe de la base de données [PostgreSQL](https://www.postgresql.org/)
-   - `UID` et `GID` : Indique l'utilisateur utilisé par les conteneurs. Utiliser la commande `id -u` pour récupérer la valeur pour `UID` et `id -g` pour récupérer la valeur pour `GID`
+   - `DOCKER_UID` et `DOCKER_GID` : Indique l'utilisateur utilisé par les conteneurs. Utiliser la commande `id -u` pour récupérer la valeur pour `DOCKER_UID` et `id -g` pour récupérer la valeur pour `DOCKER_GID`
+   - `TRAEFIK_HTTP_PORT` : Port d’écoute de traefik. Laisser vide pour utiliser le port 80, mais la variable doit être définie.
+   - `GEONATURE_BACKEND_PREFIX`, `GEONATURE_FRONTEND_PREFIX` et `USERSHUB_PREFIX` : Les services sont servis par Traefik sur ces préfixes.
    - `COMPOSE_FILE` : Indique les fichiers compose que vous souhaitez utiliser.
     - `docker-compose.postgres.yml` : À désactiver pour utiliser une base de données externe (voir section dédiée).
-    - `docker-compose.traefik.yml` : À activer pour utiliser traefik et servir GeoNature et UsersHub derrière un même port. Dans ce cas, vous devez renseigner également `TRAEFIK_HTTP_PORT` (laisser vide pour utiliser le port 80, mais la variable doit être impérativement définie), `GEONATURE_BACKEND_PREFIX`, `GEONATURE_FRONTEND_PREFIX` et `USERSHUB_PREFIX`.
-    - `docker-compose.traefik-https.yml` : À activer pour que traefik écoute également en HTTPS. Dans ce cas vous devez également renseigner `TRAEFIK_HTTPS_PORT` (laisser vide pour utiliser le port  443, mais la variable doit impérativement être définie). Vous devez également définir `ACME_EMAIL` pour que soit générer des certificats SSL valides par [Let's Encrypt](https://letsencrypt.org/fr/).
+    - `docker-compose.traefik-https.yml` : À activer pour que traefik écoute également en HTTPS. Dans ce cas vous devez également définir `TRAEFIK_HTTPS_PORT`. Laisser vide pour utiliser le port  443. Vous devez également définir `ACME_EMAIL` pour que soit générer des certificats SSL valides par [Let's Encrypt](https://letsencrypt.org/fr/).
     - `docker-compose.dev.yml`: À activer pour le développement (voir section dédiée).
 
 - Pour éviter les mise à jour inattendues, il est recommandé de décommenter les variables `GEONATURE_BACKEND_IMAGE`, `GEONATURE_FRONTEND_IMAGE` et `USERSHUB_IMAGE` et de remplacer `latest` par le numéro de version à utiliser.
@@ -69,15 +70,7 @@ Pour faciliter l’accès à la commande `geonature`, vous pouvez utiliser [`dir
 - `redis` : service de communication entre le worker et le backend
 - `traefik` : serveur web redirigeant les requêtes vers le bon service
 
-```
-SERVICE              PORTS
-geonature-backend    8000/tcp
-geonature-frontend   80/tcp
-geonature-worker     8000/tcp
-postgres             0.0.0.0:5435->5432/tcp, :::5435->5432/tcp
-redis                6379/tcp
-traefik              0.0.0.0:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:80->80/tcp, [::]:443->443/tcp
-usershub             5001/tcp
-```
+Seul traefik expose le port 80, ainsi que 443 si `docker-compose.traefik-https.yml` est inclus.
+Pour exposer la base de données, inclure `override_gallery/docker-compose.expose-postgres.yml` (voir la FAQ).
 
 ![Schéma des services](schema_services_0.1.png)
