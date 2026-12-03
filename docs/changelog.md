@@ -1,6 +1,5 @@
 # CHANGELOG
 
-
 ## 3.0.0
 
 ### ⚙️ Compatibilité
@@ -9,7 +8,7 @@ Cette version de GDS nécessite d'utiliser des images de GeoNature d'une version
 
 ### 🚀 Nouveautés
 
-- Séparation de la création des images Docker et des fichiers de déploiement docker-compose dans des dépôts Github distincts. Ce dépôt ne crééplus les images, elles le sont maintenant dans le dépôt dédié [GeoNature-images](https://github.com/PnX-SI/GeoNature-images) (#130 par @bouttier)
+- Séparation de la création des images Docker et des fichiers de déploiement docker-compose dans des dépôts Github distincts. Ce dépôt ne créé plus les images, elles le sont maintenant dans le dépôt dédié [GeoNature-images](https://github.com/PnX-SI/GeoNature-images) (#130 par @bouttier)
 - Les numéros de version de ce dépôt GDS sont maintenant indépendants de la version de GeoNature (#108)
 - Mise à jour de la documentation de GDS (#139 par @jacquesfize). Elle est maintenant directement disponible [sur GitHub Pages](https://pnx-si.github.io/GeoNature-Docker-services/#/)
 - Usage des profils abandonné pour db et install_db (#134 par @bouttier)
@@ -24,8 +23,6 @@ Cette version de GDS nécessite d'utiliser des images de GeoNature d'une version
 - Abandon du fichier `generate_env.py`
 
 ## 2.17.4
-
-
 
 ### 🚀 Nouveautés
 
@@ -81,7 +78,7 @@ Pour explorer différentes possibilités de configurations, des exemples de `.en
 #### Développement
 
 - Installation automatique des modules ajoutés par l'utilisateur (#72 par @christophe-ramet)
-- Ajout de la possibilité de déployer une base de données GeoNature pré-peuplée (https://github.com/PnX-SI/geonature_db)
+- Ajout de la possibilité de déployer une base de données GeoNature pré-peuplée (<https://github.com/PnX-SI/geonature_db>)
 - Ajout des commandes dans le Makefile: `lint_frontend`, `lint_backend`,`test`
 
 ### 🐛 Corrections
@@ -92,8 +89,6 @@ Pour explorer différentes possibilités de configurations, des exemples de `.en
 - [Développement] Ajout des arguments UID et GID dns la dockerfile du backend (#61 par @lpofredc)
 - [Développement] Correction de la commande `submodule_init` dans le Makefile (par @jpm-cbna)
 - Correction dans la documentation (#66 par @VincentCauchois)
-
-
 
 **⚠️ Notes de version**
 
@@ -388,12 +383,14 @@ cp .env.sample .env
 Les modifications suivantes ont été apportées au fichier `docker-compose.yml` :
 
 - Ajout de la variable d’environnement `USERSHUB_FILL_MD5_PASS` au service UsersHub :
+
   ```
   services:
     usershub:
       environment:
         USERSHUB_FILL_MD5_PASS: ${USERSHUB_FILL_MD5_PASS:-false}
   ```
+
 - Ajout du paramètre `--schedule-filename` à la commande de Celery Beat :
 
   ```
