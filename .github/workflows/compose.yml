@@ -7,10 +7,12 @@ on:
       - develop
     paths-ignore:
       - "docs/**"
+      - "override_gallery/**"
       - "**.md"
   pull_request:
     paths-ignore:
       - "docs/**"
+      - "override_gallery/**"
       - "**.md"
 
 jobs:
