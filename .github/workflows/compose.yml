@@ -40,9 +40,6 @@ jobs:
           - version: "2.17.5"
             image_owner: bouttier
             image_tag: "2.17.5-docker"
-          - version: "develop"
-            image_owner: "pnx-si"
-            image_tag: "develop"
           - usershub: false
             expected_services: "geonature-backend geonature-frontend postgres redis geonature-worker traefik"
           - usershub: true
@@ -58,8 +55,8 @@ jobs:
 
       - name: Configure compose
         env:
-          GEONATURE_BACKEND_IMAGE: ghcr.io/${{ matrix.image_owner }}/geonature-backend-extra:${{ matrix.image_tag }}
-          GEONATURE_FRONTEND_IMAGE: ghcr.io/${{ matrix.image_owner }}/geonature-frontend-extra:${{ matrix.image_tag }}
+          GEONATURE_BACKEND_IMAGE: ghcr.io/${{ matrix.image_owner || 'pnx-si' }}/geonature-backend-extra:${{ matrix.image_tag || matrix.version }}
+          GEONATURE_FRONTEND_IMAGE: ghcr.io/${{ matrix.image_owner || 'pnx-si' }}/geonature-frontend-extra:${{ matrix.image_tag || matrix.version }}
         run: |
           cp .env.sample .env
           sed -i "s|^DOCKER_UID=.*|DOCKER_UID=$(id -u)|" .env
