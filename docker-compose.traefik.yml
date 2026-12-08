@@ -51,7 +51,7 @@ services:
   geonature-frontend:
     environment:
       - NGINX_LOCATION="${GEONATURE_FRONTEND_PREFIX}"
-      - API_ENDPOINT="${GEONATURE_API_ENDPOINT}"
+      - API_ENDPOINT=${GEONATURE_API_ENDPOINT}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.geonature.rule=Host(`${GEONATURE_FRONTEND_HOST}`) && PathPrefix(`${GEONATURE_FRONTEND_PREFIX}`)"

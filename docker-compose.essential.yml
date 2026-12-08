@@ -55,7 +55,7 @@ services:
       - 80:80
     environment:
       - NGINX_LOCATION="/"
-      - API_ENDPOINT="${GEONATURE_API_ENDPOINT}"
+      - API_ENDPOINT=${GEONATURE_API_ENDPOINT}
 
   redis:
     <<: *restart-policy
