@@ -1,5 +1,13 @@
 services:
 
+  base-backend-dev:
+    image: ${GEONATURE_BACKEND_IMAGE}-dev
+    build:
+      context: sources/GeoNature
+      dockerfile: backend/Dockerfile
+      target: dev
+    entrypoint: /bin/true
+
   geonature-backend:
     image: ${GEONATURE_BACKEND_EXTRA_IMAGE}
     user: root:root
