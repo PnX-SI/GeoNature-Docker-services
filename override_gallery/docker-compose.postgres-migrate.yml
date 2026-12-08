@@ -7,6 +7,7 @@
 #   Le service postgres-old doit servir l’ancienne base de données. Il est paramétrer par les variables d’environment suivantes :
 #     - POSTGRES_OLD_IMAGE: par défaut, PostgreSQL 15
 #     - POSTGRES_OLD_VOLUME_NAME: par défaut, postgres15, préfixé par le nom du projet compose.
+#     - POSTGRES_OLD_MOUNT_POINT: par défaut, /var/lib/postgresql/data. Remplacez par /var/lib/postgresql si vous utilisez une image old >= 18
 #     - POSTGRES_OLD_USER: par défaut, POSTGRES_USER
 #     - POSTGRES_OLD_PASSWORD: par défaut, POSTGRES_PASSWORD
 #     - POSTGRES_OLD_DB: par défaut, POSTGRES_DB
@@ -28,7 +29,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_OLD_PASSWORD:-${POSTGRES_PASSWORD}}
     volumes:
       - ./assets/postgres/initdb:/docker-entrypoint-initdb.d/
-      - postgres-old:/var/lib/postgresql/data
+      - postgres-old:${POSTGRES_OLD_MOUNT_POINT:-/var/lib/postgresql/data}
     healthcheck:
       # during db init, postgres is not listening on localhost so this avoid false healthy status
       test:
@@ -75,11 +76,6 @@ services:
         echo "Migration completed successfully.";
       '
 
-  geonature-install-db:
-    depends_on:
-      postgres:
-        condition: service_completed_successfully
-
 volumes:
   postgres-old:
-    name: ${POSTGRES_OLD_VOLUME_NAME:-${COMPOSE_PROJECT_NAME}_postgres15}
+    name: ${POSTGRES_OLD_VOLUME_NAME:-${COMPOSE_PROJECT_NAME}_postgres}

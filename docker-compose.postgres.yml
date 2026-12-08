@@ -2,6 +2,8 @@
 # VARIABLES D'ENVIRONNEMENT
 #
 #   POSTGRES_IMAGE [défaut: postgis/postgis:18-3.6] — image PostgreSQL/PostGIS utilisée.
+#   POSTGRES_MOUNT_POINT [défaut: /var/lib/postgresql] — mettre /var/lib/postgresql/data si
+#       vous utilisez une image PostgreSQL <= 17.
 #   RESTART_POLICY [défaut: unless-stopped] — politique `restart:` du service postgres.
 #   TIMEZONE [défaut: Europe/Paris] — fuseau horaire (TZ) du conteneur, pour dater les logs.
 #   POSTGRES_DB [défaut: geonature2db] — nom de la base créée au premier démarrage.
@@ -21,7 +23,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
     volumes:
       - ./assets/postgres/initdb:/docker-entrypoint-initdb.d/
-      - postgres18:/var/lib/postgresql
+      - postgres:${POSTGRES_MOUNT_POINT:-/var/lib/postgresql}
     healthcheck:
       # during db init, postgres is not listening on localhost so this avoid false healthy status
       test:
@@ -62,5 +64,5 @@ services:
         condition: service_healthy
 
 volumes:
-  postgres18:
+  postgres:
     name: ${POSTGRES_VOLUME_NAME:-${COMPOSE_PROJECT_NAME}_postgres18}
