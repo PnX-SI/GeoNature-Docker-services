@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.18.0.1
+
+- Correction d'un bug empêchant le bon affichage du frontend sur une instance en 2.18.0 (#153 par @christophe-ramet)
+- [Régression 2.18.0] Le build des images en local est maintenant à nouveau possible pour le mode `prod` et le mode `dev` (#153 par @christophe-ramet)
+
 ## 2.18.0
 
 **🏷️ Versions**

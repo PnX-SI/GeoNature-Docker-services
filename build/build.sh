@@ -10,6 +10,10 @@ set -e
 export COMPOSE_FILE=docker-compose.build.yml:$(docker compose config --environment | grep COMPOSE_FILE | awk -F= '{print $2}' || echo "docker-compose.yml")
 
 docker compose build base-backend
+# if dev mode
+if docker compose config --services | grep -qx base-backend-dev; then
+  docker compose build base-backend-dev
+fi
 docker compose build geonature-backend # requires base-backend
 
 docker compose build base-frontend-source
