@@ -19,6 +19,7 @@ services:
     image: ${GEONATURE_BACKEND_DEV_IMAGE:-${GEONATURE_BACKEND_IMAGE:-ghcr.io/pnx-si/geonature-backend-extra:latest}-dev}
     volumes:
       - ./GeoNature-images/:/sources
+    command:   watchfiles --filter python "celery -A geonature.celery_app:app worker --beat --schedule-filename=${CELERYBEAT_SCHEDULE_FILE:-/dist/media/celerybeat-schedule.db}" /sources
 
   geonature-backend:
     image: ${GEONATURE_BACKEND_DEV_IMAGE:-${GEONATURE_BACKEND_IMAGE:-ghcr.io/pnx-si/geonature-backend-extra:latest}-dev}
