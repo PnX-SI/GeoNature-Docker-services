@@ -5,3 +5,4 @@ data*
 *.swp
 Makefile.local
 /secrets/*
+.envrc.local
